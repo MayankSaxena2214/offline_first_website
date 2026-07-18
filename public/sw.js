@@ -1,4 +1,4 @@
-const CACHE_NAME = "offline-cache-v1";
+const CACHE_NAME = "offline-cache-v3";
 
 const ASSETS = [
     "/",
@@ -28,7 +28,7 @@ self.addEventListener("activate", (event) => {
             clients.claim(),
 
             caches.keys().then((cacheNames) => {
-
+                console.log("Caches are:",cacheNames);
                 return Promise.all(
 
                     cacheNames
@@ -46,39 +46,17 @@ self.addEventListener("activate", (event) => {
 });
 //cache-first strategy
 self.addEventListener("fetch", (event) => {
-    event.respondWith(
-        caches.match(event.request, {
-            ignoreSearch: true,
-        }).then((cachedResponse) => {
 
-            // 1. Return cache if available
-            if (cachedResponse) {
-                console.log("Cache:", event.request.url);
-                return cachedResponse;
-            }
+    const request = event.request;
 
-            // 2. Otherwise fetch from network
-            return fetch(event.request)
-                .then((networkResponse) => {
+    console.group("New Request");
 
-                    // Clone the response
-                    const responseClone = networkResponse.clone();
+    console.log("URL:", request.url);
+    console.log("Method:", request.method);
+    console.log("Destination:", request.destination);
+    console.log("Mode:", request.mode);
+    console.log("Credentials:", request.credentials);
 
-                    // Save it
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, responseClone);
-                    });
+    console.groupEnd();
 
-                    console.log("Network:", event.request.url);
-
-                    return networkResponse;
-                })
-                .catch(() => {
-                    return new Response("Offline", {
-                        status: 503,
-                    });
-                });
-
-        })
-    );
 });
