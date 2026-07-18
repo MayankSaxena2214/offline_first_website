@@ -29,19 +29,35 @@ self.addEventListener("fetch", (event) => {
     caches.match(event.request, {
       ignoreSearch: true,
     }).then((cachedResponse) => {
+
+      // 1. Return cache if available
       if (cachedResponse) {
-        console.log("Serving from cache:", event.request.url);
+        console.log("Cache:", event.request.url);
         return cachedResponse;
       }
 
-      return fetch(event.request).catch(() => {
-        console.log("Offline:", event.request.url);
+      // 2. Otherwise fetch from network
+      return fetch(event.request)
+        .then((networkResponse) => {
 
-        return new Response("Offline", {
-          status: 503,
-          statusText: "Offline",
+          // Clone the response
+          const responseClone = networkResponse.clone();
+
+          // Save it
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+
+          console.log("Network:", event.request.url);
+
+          return networkResponse;
+        })
+        .catch(() => {
+          return new Response("Offline", {
+            status: 503,
+          });
         });
-      });
+
     })
   );
 });
