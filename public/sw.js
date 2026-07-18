@@ -24,6 +24,7 @@ self.addEventListener("activate", (event) => {
     console.log("Service Worker Activated");
 });
 
+//cache-first strategy
 self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request, {
