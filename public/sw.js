@@ -48,31 +48,64 @@ self.addEventListener("activate", (event) => {
 //cache-first strategy
 self.addEventListener("fetch", (event) => {
 
-    const request = event.request;
+   if (request.mode === "navigate") {
+        return handleNavigation(event);
+    }
 
-    console.group("New Request");
+    if (request.destination === "image") {
+        return handleImage(event);
+    }
 
-    console.log("URL:", request.url);
-    console.log("Method:", request.method);
-    console.log("Destination:", request.destination);
-    console.log("Mode:", request.mode);
-    console.log("Credentials:", request.credentials);
+    if (request.destination === "script") {
+        return handleScript(event);
+    }
 
-    console.groupEnd();
-
-    if (event.request.mode === "navigate") {
-        console.log("Navigation Request:", event.request.url);
-        event.respondWith(
-
-            fetch(event.request)
-
-                .catch(() => {
-
-                    return caches.match("/offline.html");
-
-                })
-
-        );
+    if (request.destination === "style") {
+        return handleStyle(event);
     }
 
 });
+
+function handleNavigation(event) {
+
+    event.respondWith(
+
+        fetch(event.request)
+
+            .catch(() => {
+
+                return caches.match("/offline.html");
+
+            })
+
+    );
+
+}
+
+function handleImage(event) {
+
+    event.respondWith(
+
+        caches.match(event.request)
+
+            .then((response) => {
+
+                return response || fetch(event.request);
+
+            })
+
+    );
+
+}
+
+function handleScript(event) {
+
+    console.log("JavaScript File");
+
+}
+
+function handleStyle(event) {
+
+    console.log("CSS File");
+
+}
