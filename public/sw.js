@@ -29,7 +29,7 @@ self.addEventListener("activate", (event) => {
             clients.claim(),
 
             caches.keys().then((cacheNames) => {
-                console.log("Caches are:", cacheNames);
+                // console.log("Caches are:", cacheNames);
                 return Promise.all(
 
                     cacheNames
