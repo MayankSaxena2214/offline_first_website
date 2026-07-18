@@ -3,6 +3,7 @@ const CACHE_NAME = "offline-cache-v3";
 const ASSETS = [
     "/",
     "/favicon.ico",
+    "/offline.html"
 ];
 
 self.addEventListener("install", (event) => {
@@ -28,7 +29,7 @@ self.addEventListener("activate", (event) => {
             clients.claim(),
 
             caches.keys().then((cacheNames) => {
-                console.log("Caches are:",cacheNames);
+                console.log("Caches are:", cacheNames);
                 return Promise.all(
 
                     cacheNames
@@ -58,5 +59,20 @@ self.addEventListener("fetch", (event) => {
     console.log("Credentials:", request.credentials);
 
     console.groupEnd();
+
+    if (event.request.mode === "navigate") {
+        console.log("Navigation Request:", event.request.url);
+        event.respondWith(
+
+            fetch(event.request)
+
+                .catch(() => {
+
+                    return caches.match("/offline.html");
+
+                })
+
+        );
+    }
 
 });
