@@ -3,14 +3,20 @@
 export function openDatabase() {
     console.log("Opening database...");
 
-    const request = indexedDB.open("NotesDB", 1);
+    const request = indexedDB.open("NotesDB", 3);
 
     request.onupgradeneeded = (event) => {
         console.log("Upgrade Needed");
 
         const db = event.target.result;
 
-        console.log("Database Created:", db.name);
+        if (!db.objectStoreNames.contains("notes")) {
+            db.createObjectStore("notes", {
+                keyPath: "id",
+                autoIncrement: true,
+            });
+        }
+
     };
 
     request.onsuccess = (event) => {

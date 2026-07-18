@@ -47,7 +47,7 @@ self.addEventListener("activate", (event) => {
 });
 //cache-first strategy
 self.addEventListener("fetch", (event) => {
-
+    const request = event.request;
    if (request.mode === "navigate") {
         return handleNavigation(event);
     }
