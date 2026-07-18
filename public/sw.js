@@ -1,12 +1,47 @@
+const CACHE_NAME = "offline-cache-v1";
+
+const ASSETS = [
+    "/",
+    "/favicon.ico",
+];
 
 self.addEventListener("install", (event) => {
-    console.log("Service Worker Installed");
+
+    event.waitUntil(
+
+        caches.open(CACHE_NAME).then((cache) => {
+
+            return cache.addAll(ASSETS);
+
+        })
+
+    );
+
 });
+
 
 self.addEventListener("activate", (event) => {
     console.log("Service Worker Activated");
 });
 
 self.addEventListener("fetch", (event) => {
-    console.log("Intercepted:", event.request.url);
+  event.respondWith(
+    caches.match(event.request, {
+      ignoreSearch: true,
+    }).then((cachedResponse) => {
+      if (cachedResponse) {
+        console.log("Serving from cache:", event.request.url);
+        return cachedResponse;
+      }
+
+      return fetch(event.request).catch(() => {
+        console.log("Offline:", event.request.url);
+
+        return new Response("Offline", {
+          status: 503,
+          statusText: "Offline",
+        });
+      });
+    })
+  );
 });
